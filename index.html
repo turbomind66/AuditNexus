@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AuditNexus — AI 驱动的智慧审计分析平台</title>
+<meta name="description" content="AuditNexus 智慧审计分析平台：把散落的数据整理成可复核的审计底稿、报告与结论。">
+<style>
+:root{
+  --bg:#080c16;--bg2:#0d1424;--card:#111b2e;--line:#1d2b43;
+  --txt:#e9eff8;--sub:#93a5c0;--dim:#5b6e8c;
+  --cyan:#39dcf6;--blue:#548dff;--purple:#a674ff;--green:#3fdc9a;
+  --nav-bg:rgba(8,12,22,.85);
+  --glow1:rgba(57,220,246,.11);--glow2:rgba(166,116,255,.10);--glow3:rgba(8,12,22,.6);
+  --accent1:rgba(57,220,246,.32);--accent2:rgba(57,220,246,.5);--accent3:rgba(57,220,246,.16);--accent4:rgba(166,116,255,.16);
+  --gline:rgba(63,220,154,.45);
+  --max:1160px;
+}
+body.light{
+  --bg:#f4f6fa;--bg2:#eceff5;--card:#ffffff;--line:#d9e0ea;
+  --txt:#16213a;--sub:#4a5b78;--dim:#7a8aa3;
+  --cyan:#0a8fab;--blue:#3b6fe0;--purple:#8657d6;--green:#12966a;
+  --nav-bg:rgba(244,246,250,.88);
+  --glow1:rgba(10,143,171,.10);--glow2:rgba(134,87,214,.09);--glow3:rgba(244,246,250,.6);
+  --accent1:rgba(10,143,171,.28);--accent2:rgba(10,143,171,.45);--accent3:rgba(10,143,171,.12);--accent4:rgba(134,87,214,.12);
+  --gline:rgba(18,150,106,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+.bgfx{position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(760px 420px at 12% -5%,var(--glow1),transparent 62%),
+             radial-gradient(660px 420px at 88% 12%,var(--glow2),transparent 60%),
+             linear-gradient(180deg,transparent 0%,transparent 70%,var(--glow3) 100%)}
+body>*{position:relative;z-index:1}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+nav{height:66px;display:flex;align-items:center;border-bottom:1px solid var(--line);background:var(--nav-bg);backdrop-filter:blur(14px);position:sticky;top:0;z-index:50}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;width:100%}
+.logo{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.logo b{background:linear-gradient(90deg,var(--cyan),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{display:flex;gap:26px;font-size:13px;color:var(--sub)}
+.nav-links a:hover{color:var(--cyan)}
+.nav-tag{font-size:11px;color:var(--cyan);border:1px solid var(--accent1);border-radius:99px;padding:4px 11px;letter-spacing:.5px}
+.lang-switch{display:flex;gap:4px;margin-left:14px}
+.gh-link{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:12px;border:1px solid var(--line);border-radius:8px;color:var(--sub);transition:.2s}
+.gh-link:hover{color:var(--cyan);border-color:var(--accent2);transform:translateY(-1px)}
+.gh-link svg{width:16px;height:16px;fill:currentColor}
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;margin-left:8px;border:1px solid var(--line);border-radius:8px;color:var(--sub);background:none;cursor:pointer;transition:.2s}
+.theme-btn:hover{color:var(--cyan);border-color:var(--accent2);transform:translateY(-1px)}
+.theme-btn svg{width:16px;height:16px;fill:currentColor}
+.theme-btn .icon-sun{display:none}
+body.light .theme-btn .icon-moon{display:none}
+body.light .theme-btn .icon-sun{display:block}
+.lang-btn{background:none;border:1px solid var(--line);color:var(--dim);border-radius:6px;padding:3px 9px;font-size:11px;cursor:pointer;transition:.2s}
+.lang-btn:hover{border-color:var(--accent2);color:var(--txt)}
+.lang-btn.active{border-color:var(--cyan);color:var(--cyan)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:9px;font-size:14px;font-weight:600;transition:.2s}
+.btn-primary{background:linear-gradient(100deg,var(--blue),var(--purple));color:#fff}
+.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.12)}
+.btn-ghost{border:1px solid var(--line);color:var(--sub)}
+.btn-ghost:hover{border-color:var(--cyan);color:var(--cyan)}
+
+.hero{padding:100px 0 66px;text-align:center}
+.eyebrow{display:inline-block;font-size:11px;letter-spacing:2.5px;color:var(--cyan);border:1px solid var(--accent1);border-radius:99px;padding:6px 16px;margin-bottom:28px}
+.hero h1{font-size:clamp(40px,6.4vw,70px);line-height:1.14;letter-spacing:-2.5px;font-weight:800}
+.hero h1 b{background:linear-gradient(100deg,var(--cyan),var(--blue) 48%,var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .en{font-size:13px;letter-spacing:3px;color:var(--dim);margin-top:14px}
+.hero p{max-width:680px;margin:26px auto 0;color:var(--sub);font-size:17px}
+.hero .cta{display:flex;gap:14px;justify-content:center;margin-top:36px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:66px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 12px}
+.stat .n{font-size:28px;font-weight:700;color:var(--cyan)}
+.stat .l{font-size:12px;color:var(--dim);margin-top:4px}
+
+section{padding:74px 0}
+.eyebrow-s{font-size:11px;letter-spacing:2.5px;color:var(--cyan)}
+.sec-head{text-align:center;margin-bottom:44px}
+.sec-head h2{font-size:clamp(26px,3.4vw,38px);margin-top:10px;letter-spacing:-1px}
+.sec-head p{color:var(--sub);margin-top:12px;font-size:15px;max-width:640px;margin-inline:auto}
+
+.values{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.val{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:26px;transition:.25s}
+.val:hover{border-color:var(--accent2);transform:translateY(-4px)}
+.val .k{font-size:11px;letter-spacing:1.5px;color:var(--cyan)}
+.val h3{font-size:16px;margin:8px 0 8px}
+.val p{font-size:13px;color:var(--sub);line-height:1.75}
+
+.showcase{margin-top:8px}
+.showcase-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:22px}
+.stab{background:var(--card);border:1px solid var(--line);color:var(--sub);border-radius:99px;padding:9px 18px;font-size:13px;cursor:pointer;transition:.2s}
+.stab:hover{border-color:var(--accent2);color:var(--txt)}
+.stab.active{background:linear-gradient(100deg,var(--accent3),var(--accent4));border-color:var(--cyan);color:var(--cyan)}
+.showcase-stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;max-width:960px;margin:0 auto}
+.showcase-stage img{width:100%;display:block;border-radius:10px}
+.showcase-caption{text-align:center;color:var(--sub);font-size:13.5px;margin-top:18px;min-height:22px}
+
+.caps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cap{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;transition:.2s}
+.cap:hover{border-color:var(--accent2)}
+.cap .num{font-size:13px;color:var(--cyan);font-weight:700;min-width:30px}
+.cap .body h4{font-size:15px;margin-bottom:4px}
+.cap .body .en-s{font-size:10px;letter-spacing:1.5px;color:var(--dim)}
+.cap .body p{font-size:12.5px;color:var(--sub);margin-top:6px}
+
+.flow{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap}
+.step{flex:1;min-width:170px;max-width:230px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;text-align:center}
+.step .num{font-size:11px;color:var(--cyan);letter-spacing:1px}
+.step h4{font-size:15px;margin:10px 0 6px}
+.step p{font-size:12px;color:var(--sub)}
+.arrow{display:flex;align-items:center;color:var(--dim);font-size:22px;padding:0 12px}
+
+.arch{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:36px;text-align:center}
+.arch-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.arch-box{border:1px solid var(--line);border-radius:10px;padding:13px 20px;font-size:13px;min-width:130px;background:var(--bg2)}
+.arch-box.hi{border-color:var(--accent2);color:var(--cyan)}
+.arch-box.db{border-color:var(--gline);color:var(--green)}
+.arch-line{color:var(--dim);font-size:13px;margin:6px 0}
+
+.bottom{text-align:center;padding:80px 0 60px;border-top:1px solid var(--line);background:var(--bg2)}
+.bottom h2{font-size:30px;letter-spacing:-1px;margin-top:12px}
+.bottom p{color:var(--sub);margin:14px 0 26px}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--dim);font-size:12px;text-align:center}
+footer .by{margin-left:14px;color:inherit}
+footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;line-height:0;vertical-align:-1px}
+
+#lb{display:none;position:fixed;inset:0;background:rgba(3,6,12,.80);z-index:99;align-items:center;justify-content:center;padding:30px;cursor:zoom-out}
+#lb img{max-width:100%;max-height:90vh;border-radius:10px;border:1px solid var(--line)}
+
+@media(max-width:820px){
+  .values,.stats,.caps{grid-template-columns:1fr}
+  .nav-links{display:none}
+  .hero{padding:64px 0 46px}
+  .arrow{transform:rotate(90deg);padding:8px 0}
+  .stab{padding:8px 14px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<div class="bgfx"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="logo"><b>Audit</b>Nexus <span id="logoTail" style="font-size:11px;color:var(--dim);font-weight:400">/ 智慧审计</span></div>
+    <div class="nav-links">
+      <a href="#values">为什么用它</a>
+      <a href="#caps">核心能力</a>
+      <a href="#gallery">界面预览</a>
+      <a href="#workflow">工作流程</a>
+      <a href="#arch">技术架构</a>
+    </div>
+    <div style="display:flex;align-items:center">
+      <div class="lang-switch">
+        <button class="lang-btn active" data-lang="zh">中文</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button class="theme-btn" id="themeBtn" title="切换主题" aria-label="切换深浅主题">
+        <svg class="icon-moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.78 1.22a6.5 6.5 0 1 0 8 8A5.5 5.5 0 0 1 6.78 1.22z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm0-1.5a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM8 0l1.3 1.3-1.3 1.3L6.7 1.3 8 0zm0 13.4l1.3 1.3-1.3 1.3-1.3-1.3L8 13.4zM0 8l1.3-1.3L2.6 8l-1.3 1.3L0 8zm13.4 0l1.3-1.3L16 8l-1.3 1.3-1.3-1.3zM2.1 2.1l1.3-1.3L4.7 2.1 3.4 3.4 2.1 2.1zm9.2 9.2l1.3-1.3 1.3 1.3-1.3 1.3-1.3-1.3zM2.1 13.9l1.3 1.3L4.7 13.9l-1.3-1.3-1.3 1.3zm9.2-9.2l1.3 1.3 1.3-1.3-1.3-1.3-1.3 1.3z"/></svg>
+      </button>
+      <a class="gh-link" href="https://github.com/turbomind66/AuditNexus" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      </a>
+      <div class="nav-tag">V5.0</div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="eyebrow">AI-POWERED AUDIT INTELLIGENCE</div>
+  <h1>让审计数据<br><b>自己讲清楚</b></h1>
+  <div class="en mono">AUDIT NEXUS · INTELLIGENT ANALYSIS PLATFORM</div>
+  <p>把散落在 Excel、合同与系统导出表里的数据，整理成可复核的审计底稿、报告与结论。全过程留痕、可追溯、可复核。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#gallery">查看产品界面 →</a>
+    <a class="btn btn-ghost" href="https://github.com/turbomind66/AuditNexus">GitHub 仓库</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="n">20+</div><div class="l">分析能力模块</div></div>
+    <div class="stat"><div class="n">9</div><div class="l">核心业务场景</div></div>
+    <div class="stat"><div class="n">100%</div><div class="l">结果可追溯</div></div>
+    <div class="stat"><div class="n">V5.0</div><div class="l">当前版本</div></div>
+  </div>
+</header>
+
+<section id="values" class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow-s">WHY IT MATTERS</div>
+    <h2>审计需要的不是更炫的界面，是可复核的结果</h2>
+    <p>从口径到结论，每一步都要能说清来源、经得起追问。</p>
+  </div>
+  <div class="values">
+    <div class="val"><div class="k">TRACEABLE / 01</div><h3>结果可追溯</h3><p>每个结论标注来源文件、工作表与字段；缺失数据明确留痕，不静默编造。</p></div>
+    <div class="val"><div class="k">HUMAN-IN-LOOP / 02</div><h3>人工始终在环</h3><p>AI 负责整理与初稿，审计判断由人确认，所有生成内容可逐条修订。</p></div>
+    <div class="val"><div class="k">ISOLATED / 03</div><h3>计算彼此隔离</h3><p>重计算在独立子进程执行，内存上限与超时兜底，单个坏文件不拖垮全局。</p></div>
+    <div class="val"><div class="k">BATCH / 04</div><h3>天然支持批量</h3><p>单位、任期、数据日期由任务清单驱动，一次生成多份互不干扰。</p></div>
+    <div class="val"><div class="k">OFFLINE / 05</div><h3>内网友好</h3><p>前端零外部依赖、零 CDN，可在隔离网络环境部署运行。</p></div>
+    <div class="val"><div class="k">EXTENSIBLE / 06</div><h3>能力可定制</h3><p>模块口径与规则按实际业务配置，随审计场景持续扩展。</p></div>
+  </div>
+</section>
+
+<section id="gallery" class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow-s">INSIDE THE APP</div>
+    <h2>这才是真正的审计工作台</h2>
+    <p>从底稿核查到报告输出，一切发生在同一个工作台。点击下面的模块名切换查看。</p>
+  </div>
+  <div class="showcase">
+    <div class="showcase-tabs" id="showcaseTabs">
+      <button class="stab active" data-i="0">工作台</button>
+      <button class="stab" data-i="1">底稿整理分析</button>
+      <button class="stab" data-i="2">智能审计 Agent</button>
+      <button class="stab" data-i="3">知识库管理</button>
+      <button class="stab" data-i="4">AI 访谈</button>
+      <button class="stab" data-i="5">审计报告生成</button>
+      <button class="stab" data-i="6">预算分析</button>
+    </div>
+    <div class="showcase-stage">
+      <img id="showcaseImg" src="assets/screenshots/01-workbench.png" alt="工作台">
+    </div>
+    <div class="showcase-caption" id="showcaseCaption">工作台 — 能力入口与统一设置，从这里开始每一项分析任务。</div>
+  </div>
+</section>
+
+<section id="caps" class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow-s">CAPABILITIES</div>
+    <h2>一条链路，覆盖审计全流程</h2>
+  </div>
+  <div class="caps">
+    <div class="cap"><div class="num">01</div><div class="body"><div class="en-s">ANALYSIS</div><h4>经营与财务分析</h4><p>按单位汇总经营与财务数据，一键生成结构化分析表。</p></div></div>
+    <div class="cap"><div class="num">02</div><div class="body"><div class="en-s">WORKING PAPER</div><h4>专项审计底稿</h4><p>按审计点逐项核查，统一模板生成可签字底稿。</p></div></div>
+    <div class="cap"><div class="num">03</div><div class="body"><div class="en-s">HANDOVER</div><h4>资料交接核查</h4><p>核查交接资料与往来款项，输出差异清单。</p></div></div>
+    <div class="cap"><div class="num">04</div><div class="body"><div class="en-s">REPORT</div><h4>审计报告生成</h4><p>按单位批量生成报告，缺失数据源明确留痕。</p></div></div>
+    <div class="cap"><div class="num">05</div><div class="body"><div class="en-s">REVIEW</div><h4>问题 · 评价 · 建议</h4><p>生成审计发现、评价与建议，逐条可改、自动注入。</p></div></div>
+    <div class="cap"><div class="num">06</div><div class="body"><div class="en-s">INTERVIEW</div><h4>AI 访谈</h4><p>与被访人对话，自动整理要点，支持断点续访。</p></div></div>
+    <div class="cap"><div class="num">07</div><div class="body"><div class="en-s">AGENT</div><h4>智能审计 Agent</h4><p>一句话描述意图，自动拆解任务链并调度能力。</p></div></div>
+    <div class="cap"><div class="num">08</div><div class="body"><div class="en-s">KNOWLEDGE</div><h4>知识库</h4><p>制度规范与案例统一入库，为智能分析提供参考。</p></div></div>
+    <div class="cap"><div class="num">09</div><div class="body"><div class="en-s">API</div><h4>开放接口</h4><p>鉴权、限流、异步任务与结果下载的模块化接口。</p></div></div>
+  </div>
+</section>
+
+<section id="workflow" class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow-s">HOW IT WORKS</div>
+    <h2>四步，从原始资料到可复核成果</h2>
+  </div>
+  <div class="flow">
+    <div class="step"><div class="num">STEP 01</div><h4>上传资料</h4><p>台账、合同、系统导出表</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">STEP 02</div><h4>自动核查</h4><p>按审计点归类与交叉验证</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">STEP 03</div><h4>人工确认</h4><p>逐条审核、调整口径</p></div>
+    <div class="arrow">→</div>
+    <div class="step"><div class="num">STEP 04</div><h4>输出成果</h4><p>Word 底稿 / 报告 · Excel</p></div>
+  </div>
+</section>
+
+<section id="arch" class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow-s">ARCHITECTURE</div>
+    <h2>计算隔离，结果可追溯</h2>
+    <p>重计算放在独立子进程，所有结果标注来源，人工判断始终在环。</p>
+  </div>
+  <div class="arch">
+    <div class="arch-box">浏览器 / 被访人链接 / 外部程序</div>
+    <div class="arch-line">↓　　　　　　↓　　　　　　↓</div>
+    <div class="arch-row">
+      <div class="arch-box hi">Web 服务</div>
+      <div class="arch-box hi">开放 API · 密钥鉴权</div>
+      <div class="arch-box hi">访谈入口 · 令牌链接</div>
+    </div>
+    <div class="arch-line">↓　　　　　　　↓　　　　　　　↓</div>
+    <div class="arch-box hi">任务调度 · 并发闸门</div>
+    <div class="arch-line">↓</div>
+    <div class="arch-row"><div class="arch-box">业务子进程 · 分析 / 报告 / 生成</div></div>
+    <div class="arch-line">↓　　　　　　　　　　　　　　↓</div>
+    <div class="arch-row">
+      <div class="arch-box db">数据存储 · 账号 / 统计 / 草稿</div>
+      <div class="arch-box db">产物 · Excel / Word / zip</div>
+    </div>
+  </div>
+</section>
+
+<div class="bottom">
+  <div class="wrap">
+    <div class="eyebrow-s">MORE INFO</div>
+    <h2>联系与反馈</h2>
+    <p>更多详情与版本信息，请访问 GitHub 仓库。</p>
+    <a class="btn btn-primary" href="https://github.com/turbomind66/AuditNexus">前往 GitHub →</a>
+  </div>
+</div>
+
+<footer>AuditNexus · © 2026 All rights reserved. <span class="by">By：<span class="cn">单线程处理器</span><span class="sep">·</span><span class="en">TurboMind</span></span></footer>
+
+<div id="lb"><img id="lbimg" src="" alt="大图"></div>
+<script>
+/* ---------- 大图切换 ---------- */
+const SHOW = [
+  {src:'assets/screenshots/01-workbench.png', capZh:'工作台 — 能力入口与统一设置，从这里开始每一项分析任务。', capEn:'Workbench — capability entry and global settings, where every analysis begins.'},
+  {src:'assets/screenshots/02-working-paper.png', capZh:'底稿整理分析 — 按审计点逐项核查，生成可签字的 Word 底稿。', capEn:'Working papers — item-by-item review producing sign-ready Word documents.'},
+  {src:'assets/screenshots/03-audit-agent.png', capZh:'智能审计 Agent — 对话式描述意图，自动调度分析能力。', capEn:'Audit Agent — describe your intent in conversation and orchestrate analysis automatically.'},
+  {src:'assets/screenshots/04-knowledge-base.png', capZh:'知识库管理 — 制度、规范与案例统一入库，供智能分析参考。', capEn:'Knowledge base — centralized policies, templates and cases as references for analysis.'},
+  {src:'assets/screenshots/05-ai-interview.png', capZh:'AI 访谈 — 创建访谈项目，与被访人对话并整理要点。', capEn:'AI interview — create projects, converse with interviewees and organize key points.'},
+  {src:'assets/screenshots/06-report.png', capZh:'审计报告生成 — 按单位批量生成报告，缺失数据源明确留痕。', capEn:'Report generation — batch reports by entity with explicit traces for missing sources.'},
+  {src:'assets/screenshots/07-budget.png', capZh:'预算分析 — 独立的分析场景，一键生成结构化结果。', capEn:'Budget analysis — a standalone scenario producing structured results in one click.'}
+];
+const sImg=document.getElementById('showcaseImg'), sCap=document.getElementById('showcaseCaption');
+let currentLang='zh', currentIndex=0;
+function setCaption(){const d=SHOW[currentIndex];sCap.textContent=currentLang==='zh'?d.capZh:d.capEn;}
+document.querySelectorAll('#showcaseTabs .stab').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#showcaseTabs .stab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentIndex=parseInt(btn.dataset.i,10);
+    sImg.src=SHOW[currentIndex].src; setCaption();
+  });
+});
+const lb=document.getElementById('lb'), lbimg=document.getElementById('lbimg');
+sImg.addEventListener('click',()=>{lbimg.src=sImg.src;lb.style.display='flex';});
+lb.addEventListener('click',()=>{lb.style.display='none';});
+
+/* ---------- 深浅主题切换 ---------- */
+const themeBtn=document.getElementById('themeBtn');
+(function initTheme(){
+  let saved=null;
+  try{saved=localStorage.getItem('auditnexus-theme');}catch(e){}
+  const light=(saved==='light');
+  document.body.classList.toggle('light',light);
+  themeBtn.title=light?'切换到深色':'切换到浅色';
+})();
+themeBtn.addEventListener('click',()=>{
+  const light=document.body.classList.toggle('light');
+  themeBtn.title=light?'切换到深色':'切换到浅色';
+  try{localStorage.setItem('auditnexus-theme',light?'light':'dark');}catch(e){}
+});
+
+/* ---------- 中英切换 ---------- */
+const ZH_EN = {
+  '智慧审计':'Smart Audit',
+  '为什么用它':'Why it matters','核心能力':'Capabilities','界面预览':'Screenshots','工作流程':'Workflow','技术架构':'Architecture',
+  '让审计数据':'Make audit data','自己讲清楚':'speak for itself',
+  '把散落在 Excel、合同与系统导出表里的数据，整理成可复核的审计底稿、报告与结论。全过程留痕、可追溯、可复核。':'Turn scattered ledgers, contracts and system exports into review-ready audit working papers, reports and conclusions — fully traceable and reproducible.',
+  '查看产品界面 →':'Explore the product →','GitHub 仓库':'GitHub repo',
+  '分析能力模块':'analysis modules','核心业务场景':'business scenarios','结果可追溯':'traceable results','当前版本':'current version',
+  '审计需要的不是更炫的界面，是可复核的结果':'Auditing needs traceable results, not a flashier interface',
+  '从口径到结论，每一步都要能说清来源、经得起追问。':'From criteria to conclusion, every step must be traceable and defensible.',
+  '结果可追溯':'Traceable results','每个结论标注来源文件、工作表与字段；缺失数据明确留痕，不静默编造。':'Every conclusion cites its source file, sheet and field; missing data is flagged, never fabricated.',
+  '人工始终在环':'Human in the loop','AI 负责整理与初稿，审计判断由人确认，所有生成内容可逐条修订。':'AI prepares drafts, auditors make the judgment, and every generated item is editable.',
+  '计算彼此隔离':'Isolated compute','重计算在独立子进程执行，内存上限与超时兜底，单个坏文件不拖垮全局。':'Heavy computation runs in isolated subprocesses with memory and timeout guards.',
+  '天然支持批量':'Batch by design','单位、任期、数据日期由任务清单驱动，一次生成多份互不干扰。':'Entities, periods and dates are driven by a task list for interference-free batch runs.',
+  '内网友好':'Intranet friendly','前端零外部依赖、零 CDN，可在隔离网络环境部署运行。':'Zero external front-end dependencies; deployable in isolated networks.',
+  '能力可定制':'Configurable','模块口径与规则按实际业务配置，随审计场景持续扩展。':'Module criteria and rules are configured per business needs and scale with scenarios.',
+  '这才是真正的审计工作台':'This is a real audit workbench',
+  '从底稿核查到报告输出，一切发生在同一个工作台。点击下面的模块名切换查看。':'From working-paper review to report output, everything happens in one workbench. Click a module to switch.',
+  '工作台':'Workbench','底稿整理分析':'Working papers','智能审计 Agent':'Audit Agent','知识库管理':'Knowledge base','AI 访谈':'AI interview','审计报告生成':'Report generation','预算分析':'Budget analysis',
+  '一条链路，覆盖审计全流程':'One pipeline across the full audit lifecycle',
+  '经营与财务分析':'Financial & operational analysis','按单位汇总经营与财务数据，一键生成结构化分析表。':'Aggregate financial and operational data by entity into structured sheets.',
+  '专项审计底稿':'Audit working papers','按审计点逐项核查，统一模板生成可签字底稿。':'Review item by item and generate sign-ready papers from unified templates.',
+  '资料交接核查':'Handover review','核查交接资料与往来款项，输出差异清单。':'Check handover materials and balances, outputting discrepancy lists.',
+  '审计报告生成':'Report generation','按单位批量生成报告，缺失数据源明确留痕。':'Generate reports in batch by entity, with missing sources explicitly marked.',
+  '问题 · 评价 · 建议':'Findings · Evaluation · Recommendations','生成审计发现、评价与建议，逐条可改、自动注入。':'Produce findings, evaluations and recommendations, editable and auto-injected.',
+  'AI 访谈':'AI interview','与被访人对话，自动整理要点，支持断点续访。':'Converse with interviewees, organize key points and resume anytime.',
+  '智能审计 Agent':'Audit Agent','一句话描述意图，自动拆解任务链并调度能力。':'Describe intent in one sentence; tasks are decomposed and capabilities orchestrated.',
+  '知识库':'Knowledge base','制度规范与案例统一入库，为智能分析提供参考。':'Centralize policies and cases as references for intelligent analysis.',
+  '开放接口':'Open API','鉴权、限流、异步任务与结果下载的模块化接口。':'Modular endpoints with auth, rate limiting, async tasks and result downloads.',
+  '四步，从原始资料到可复核成果':'Four steps from raw files to review-ready results',
+  '上传资料':'Upload','台账、合同、系统导出表':'Ledgers, contracts, system exports',
+  '自动核查':'Auto review','按审计点归类与交叉验证':'Classify and cross-check by audit point',
+  '人工确认':'Human confirmation','逐条审核、调整口径':'Review line by line and adjust criteria',
+  '输出成果':'Output','Word 底稿 / 报告 · Excel':'Word papers / reports · Excel',
+  '计算隔离，结果可追溯':'Isolated compute, traceable results',
+  '重计算放在独立子进程，所有结果标注来源，人工判断始终在环。':'Heavy computation runs in subprocesses, results cite sources, and human judgment stays in the loop.',
+  '浏览器 / 被访人链接 / 外部程序':'Browser / interviewee link / external app',
+  'Web 服务':'Web service','开放 API · 密钥鉴权':'Open API · key auth','访谈入口 · 令牌链接':'Interview entry · token link',
+  '任务调度 · 并发闸门':'Task scheduling · gate','业务子进程 · 分析 / 报告 / 生成':'Subprocesses · analysis / report / generation',
+  '数据存储 · 账号 / 统计 / 草稿':'Data store · accounts / metrics / drafts','产物 · Excel / Word / zip':'Outputs · Excel / Word / zip',
+  '联系与反馈':'Contact','更多详情与版本信息，请访问 GitHub 仓库。':'For more details and version information, please visit the GitHub repository.','前往 GitHub →':'Go to GitHub →',
+  '大图':'preview'
+};
+const i18nNodes=[];
+(function collect(){
+  const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){
+    const n=w.currentNode, raw=n.nodeValue;
+    if(!raw||!raw.trim()) continue;
+    const key=raw.trim();
+    if(ZH_EN[key]) i18nNodes.push({node:n,zh:raw,en:ZH_EN[key]});
+  }
+})();
+function applyLang(lang){
+  currentLang=lang;
+  i18nNodes.forEach(o=>{o.node.nodeValue=(lang==='en')?o.en:o.zh;});
+  document.querySelectorAll('.stab').forEach((b,i)=>{b.textContent=(lang==='en')?SHOW[i].capEn.split(' — ')[0]:SHOW[i].capZh.split(' — ')[0];});
+  setCaption();
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  document.getElementById('logoTail').textContent=(lang==='en')?'/ Smart Audit':'/ 智慧审计';
+  document.documentElement.lang=(lang==='en')?'en':'zh-CN';
+}
+document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
+setCaption();
+</script>
+</body>
+</html>
