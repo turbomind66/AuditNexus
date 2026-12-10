@@ -134,6 +134,8 @@ Click an image to enlarge it. Full gallery on the [website](https://turbomind66.
 
 For more details and version information, please visit the GitHub repository.
 
+To get in touch, open a [GitHub Issue](https://github.com/turbomind66/AuditNexus/issues) or email [dsg@turbomind.kdns.fr](mailto:dsg@turbomind.kdns.fr).
+
 ---
 
 <sub>© 2026 AuditNexus. All rights reserved.</sub>

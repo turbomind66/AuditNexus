@@ -135,6 +135,8 @@ Python 3.11 · Flask / gunicorn · pandas / openpyxl · python-docx · SQLite ·
 
 更多详情与版本信息，请访问 GitHub 仓库。
 
+如需联系，可通过 [GitHub Issues](https://github.com/turbomind66/AuditNexus/issues) 提交，或发送邮件至 [dsg@turbomind.kdns.fr](mailto:dsg@turbomind.kdns.fr)。
+
 ---
 
 <sub>© 2026 AuditNexus. All rights reserved.</sub>

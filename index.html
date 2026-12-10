@@ -288,7 +288,7 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
   <div class="wrap">
     <div class="eyebrow-s">MORE INFO</div>
     <h2>联系与反馈</h2>
-    <p>更多详情与版本信息，请访问 GitHub 仓库。</p>
+    <p>更多详情与版本信息，请访问 GitHub 仓库。<br>如需联系，可通过 GitHub Issues 提交，或发送邮件至 <a href="mailto:dsg@turbomind.kdns.fr" style="color:var(--cyan)">dsg@turbomind.kdns.fr</a><span id="mailDot">。</span></p>
     <a class="btn btn-primary" href="https://github.com/turbomind66/AuditNexus">前往 GitHub →</a>
   </div>
 </div>
@@ -377,7 +377,7 @@ const ZH_EN = {
   'Web 服务':'Web service','开放 API · 密钥鉴权':'Open API · key auth','访谈入口 · 令牌链接':'Interview entry · token link',
   '任务调度 · 并发闸门':'Task scheduling · gate','业务子进程 · 分析 / 报告 / 生成':'Subprocesses · analysis / report / generation',
   '数据存储 · 账号 / 统计 / 草稿':'Data store · accounts / metrics / drafts','产物 · Excel / Word / zip':'Outputs · Excel / Word / zip',
-  '联系与反馈':'Contact','更多详情与版本信息，请访问 GitHub 仓库。':'For more details and version information, please visit the GitHub repository.','前往 GitHub →':'Go to GitHub →',
+  '联系与反馈':'Contact','更多详情与版本信息，请访问 GitHub 仓库。':'For more details and version information, please visit the GitHub repository.','如需联系，可通过 GitHub Issues 提交，或发送邮件至 ':'To get in touch, open a GitHub Issue or email ','.':'.','前往 GitHub →':'Go to GitHub →',
   '大图':'preview'
 };
 const i18nNodes=[];
@@ -386,6 +386,8 @@ const i18nNodes=[];
   while(w.nextNode()){
     const n=w.currentNode, raw=n.nodeValue;
     if(!raw||!raw.trim()) continue;
+    // 先按原文精确匹配，再按 trim 后匹配（覆盖带尾随空格的节点）
+    if(ZH_EN[raw]) { i18nNodes.push({node:n,zh:raw,en:ZH_EN[raw]}); continue; }
     const key=raw.trim();
     if(ZH_EN[key]) i18nNodes.push({node:n,zh:raw,en:ZH_EN[key]});
   }
@@ -397,6 +399,7 @@ function applyLang(lang){
   setCaption();
   document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
   document.getElementById('logoTail').textContent=(lang==='en')?'/ Smart Audit':'/ 智慧审计';
+  const md=document.getElementById('mailDot'); if(md) md.textContent=(lang==='en')?'.':'。';
   document.documentElement.lang=(lang==='en')?'en':'zh-CN';
 }
 document.querySelectorAll('.lang-btn').forEach(b=>b.addEventListener('click',()=>applyLang(b.dataset.lang)));
