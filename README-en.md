@@ -6,7 +6,7 @@
 
 > Turn scattered ledgers, contracts and system exports into review-ready audit working papers, reports and conclusions.
 
-[![Version](https://img.shields.io/badge/version-V5.0-blue.svg)](https://github.com/turbomind66/AuditNexus)
+[![Version](https://img.shields.io/badge/version-V5.3-blue.svg)](https://github.com/turbomind66/AuditNexus)
 
 [Website](https://turbomind66.github.io/AuditNexus/) · [Capabilities](#capabilities) · [Screenshots](#screenshots) · [Contact](#contact)
 

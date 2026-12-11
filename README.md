@@ -7,7 +7,7 @@ AI-Powered Audit Intelligence Platform
 
 > 让散落的台账、合同与系统数据，变成可复核的审计底稿、报告与结论。
 
-[![Version](https://img.shields.io/badge/version-V5.0-blue.svg)](https://github.com/turbomind66/AuditNexus)
+[![Version](https://img.shields.io/badge/version-V5.3-blue.svg)](https://github.com/turbomind66/AuditNexus)
 
 [官方网站](https://turbomind66.github.io/AuditNexus/) · [核心能力](#核心能力) · [界面预览](#界面预览) · [联系与反馈](#联系与反馈)
 
