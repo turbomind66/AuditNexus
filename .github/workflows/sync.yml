@@ -48,6 +48,23 @@ jobs:
             -H "Accept: application/json" \
             -d '{"name":"AuditNexus","path":"AuditNexus","description":"AuditNexus showcase","private":false,"auto_init":false,"default_branch":"main","repository_type":"code"}'
 
+      # ===== 强制两平台仓库设为公开 =====
+      - name: Make repos public
+        continue-on-error: true
+        env:
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          ATOM_TOKEN: ${{ secrets.GITCODE_TOKEN }}
+        run: |
+          echo "--- Gitee set public ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X PATCH "https://gitee.com/api/v5/repos/TurboMind/AuditNexus" \
+            -H "Content-Type: application/json" \
+            -d "{\"access_token\":\"${GITEE_TOKEN}\",\"private\":false}"
+          echo "--- AtomGit set public (name required) ---"
+          curl -s -w "\nHTTP %{http_code}\n" -X PATCH "https://api.atomgit.com/api/v5/repos/TurboMind/AuditNexus?access_token=${ATOM_TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d '{"name":"AuditNexus","private":false}'
+
       - name: Wait for repos
         run: sleep 10
 
