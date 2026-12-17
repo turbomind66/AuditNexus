@@ -1,11 +1,11 @@
 name: Mirror to Gitee & GitCode
 
-# 每次 push 到 GitHub 的 main 分支，自动镜像到 Gitee 和 GitCode 的 main 分支。
+# 每次 push 到 GitHub 的 main 分支，自动镜像到 Gitee 和 GitCode(AtomGit) 的 main 分支。
 # 仓库若不存在，先用令牌自动创建空仓库（无需手动建仓）。
 # 放到仓库的 .github/workflows/sync.yml
 # GitHub 仓库 Settings → Secrets and variables → Actions 需配置：
 #   GITEE_TOKEN   = Gitee 私人令牌（勾选 projects 权限）
-#   GITCODE_TOKEN = GitCode 访问令牌（勾选 api / 仓库读写权限）
+#   GITCODE_TOKEN = GitCode/AtomGit 私人令牌（勾选仓库读写权限）
 
 on:
   push:
@@ -26,36 +26,31 @@ jobs:
           git config --global user.email "bot@users.noreply.github.com"
           git config --global user.name "Mirror Bot"
 
-      # 若 Gitee 仓库不存在则创建；已存在会报错，用 continue-on-error 容忍
+      # ===== Gitee：建空仓库（已存在会返回错误，用 continue-on-error 容忍）=====
       - name: Ensure Gitee repo
         continue-on-error: true
         env:
           TOKEN: ${{ secrets.GITEE_TOKEN }}
         run: |
-          curl -s -w "\nHTTP %{http_code}\n" -X POST "https://gitee.com/api/v5/repos" \
-            -d "access_token=${TOKEN}" \
-            -d "name=AuditNexus" \
-            -d "private=false" \
-            -d "auto_init=false" \
-            -d "has_issues=false" \
-            -d "has_wiki=false"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST "https://gitee.com/api/v5/user/repos" \
+            -H "Content-Type: application/json" \
+            -d "{\"access_token\":\"${TOKEN}\",\"name\":\"AuditNexus\",\"private\":false,\"auto_init\":false,\"has_issues\":false,\"has_wiki\":false}"
 
-      # 若 GitCode 仓库不存在则创建
-      - name: Ensure GitCode repo
+      # ===== GitCode/AtomGit：建空仓库（API 已迁至 api.atomgit.com）=====
+      - name: Ensure AtomGit repo
         continue-on-error: true
         env:
           TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: |
-          curl -s -w "\nHTTP %{http_code}\n" -X POST "https://gitcode.com/api/v4/projects" \
-            -H "PRIVATE-TOKEN: ${TOKEN}" \
-            -d "name=AuditNexus" \
-            -d "visibility=public" \
-            -d "initialize_with_readme=false"
+          curl -s -w "\nHTTP %{http_code}\n" -X POST "https://api.atomgit.com/api/v5/user/repos?access_token=${TOKEN}" \
+            -H "Content-Type: application/json" \
+            -H "Accept: application/json" \
+            -d '{"name":"AuditNexus","path":"AuditNexus","description":"AuditNexus showcase","private":false,"auto_init":false,"default_branch":"main","repository_type":"code"}'
 
       - name: Wait for repos
-        run: sleep 8
+        run: sleep 10
 
-      # Gitee：用户名:令牌 认证
+      # ===== 推送到 Gitee =====
       - name: Push to Gitee
         env:
           TOKEN: ${{ secrets.GITEE_TOKEN }}
@@ -64,11 +59,20 @@ jobs:
         run: |
           git push --force "https://${USER}:${TOKEN}@gitee.com/${USER}/${REPO}.git" HEAD:main
 
-      # GitCode：oauth2:令牌 认证（GitLab 风格）
-      - name: Push to GitCode
+      # ===== 推送到 GitCode/AtomGit（两个域名依次尝试）=====
+      - name: Push to GitCode/AtomGit
         env:
           TOKEN: ${{ secrets.GITCODE_TOKEN }}
           USER: TurboMind
           REPO: AuditNexus
         run: |
-          git push --force "https://oauth2:${TOKEN}@gitcode.com/${USER}/${REPO}.git" HEAD:main
+          pushed=0
+          for host in gitcode.com atomgit.com; do
+            echo "Trying ${host} ..."
+            if git push --force "https://oauth2:${TOKEN}@${host}/${USER}/${REPO}.git" HEAD:main; then
+              echo "Pushed via ${host}"
+              pushed=1
+              break
+            fi
+          done
+          [ "$pushed" -eq 1 ] || { echo "Failed to push to both hosts"; exit 1; }
