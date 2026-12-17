@@ -2,6 +2,7 @@ name: Mirror to Gitee & GitCode
 
 # 每次 push 到 GitHub 的 main 分支，自动镜像到 Gitee 和 GitCode(AtomGit) 的 main 分支。
 # 仓库若不存在，先用令牌自动创建空仓库（无需手动建仓）。
+# Gitee 用 git push；GitCode/AtomGit 用官方 API 逐文件同步（其 HTTPS 推送不接受常规令牌格式）。
 # 放到仓库的 .github/workflows/sync.yml
 # GitHub 仓库 Settings → Secrets and variables → Actions 需配置：
 #   GITEE_TOKEN   = Gitee 私人令牌（勾选 projects 权限）
@@ -50,7 +51,7 @@ jobs:
       - name: Wait for repos
         run: sleep 10
 
-      # ===== 推送到 Gitee =====
+      # ===== 推送到 Gitee（git push 已验证可用）=====
       - name: Push to Gitee
         env:
           TOKEN: ${{ secrets.GITEE_TOKEN }}
@@ -59,22 +60,9 @@ jobs:
         run: |
           git push --force "https://${USER}:${TOKEN}@gitee.com/${USER}/${REPO}.git" HEAD:main
 
-      # ===== 推送到 GitCode/AtomGit（两个域名依次尝试）=====
-      - name: Push to GitCode/AtomGit
+      # ===== 同步到 GitCode/AtomGit（官方 API 逐文件，绕开 git 认证）=====
+      - name: Sync to AtomGit via API
         env:
           TOKEN: ${{ secrets.GITCODE_TOKEN }}
-          USER: TurboMind
-          REPO: AuditNexus
         run: |
-          pushed=0
-          for host in gitcode.com atomgit.com; do
-            for cred in "${USER}:${TOKEN}" "oauth2:${TOKEN}"; do
-              echo "Trying ${host} with ${cred%%:*} auth ..."
-              if git push --force "https://${cred}@${host}/${USER}/${REPO}.git" HEAD:main; then
-                echo "Pushed via ${host}"
-                pushed=1
-                break 2
-              fi
-            done
-          done
-          [ "$pushed" -eq 1 ] || { echo "Failed to push to both hosts"; exit 1; }
+          python3 atomgit_sync.py "${TOKEN}" TurboMind AuditNexus main
