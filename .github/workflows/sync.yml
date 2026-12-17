@@ -65,4 +65,4 @@ jobs:
         env:
           TOKEN: ${{ secrets.GITCODE_TOKEN }}
         run: |
-          python3 atomgit_sync.py "${TOKEN}" TurboMind AuditNexus main
+          python3 .github/scripts/atomgit_sync.py "${TOKEN}" TurboMind AuditNexus main
