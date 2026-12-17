@@ -58,7 +58,7 @@ jobs:
           echo "--- Gitee set public ---"
           curl -s -w "\nHTTP %{http_code}\n" -X PATCH "https://gitee.com/api/v5/repos/TurboMind/AuditNexus" \
             -H "Content-Type: application/json" \
-            -d "{\"access_token\":\"${GITEE_TOKEN}\",\"private\":false}"
+            -d "{\"access_token\":\"${GITEE_TOKEN}\",\"name\":\"AuditNexus\",\"private\":false}"
           echo "--- AtomGit set public (name required) ---"
           curl -s -w "\nHTTP %{http_code}\n" -X PATCH "https://api.atomgit.com/api/v5/repos/TurboMind/AuditNexus?access_token=${ATOM_TOKEN}" \
             -H "Content-Type: application/json" \
