@@ -68,11 +68,13 @@ jobs:
         run: |
           pushed=0
           for host in gitcode.com atomgit.com; do
-            echo "Trying ${host} ..."
-            if git push --force "https://oauth2:${TOKEN}@${host}/${USER}/${REPO}.git" HEAD:main; then
-              echo "Pushed via ${host}"
-              pushed=1
-              break
-            fi
+            for cred in "${USER}:${TOKEN}" "oauth2:${TOKEN}"; do
+              echo "Trying ${host} with ${cred%%:*} auth ..."
+              if git push --force "https://${cred}@${host}/${USER}/${REPO}.git" HEAD:main; then
+                echo "Pushed via ${host}"
+                pushed=1
+                break 2
+              fi
+            done
           done
           [ "$pushed" -eq 1 ] || { echo "Failed to push to both hosts"; exit 1; }
