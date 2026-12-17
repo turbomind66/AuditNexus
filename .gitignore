@@ -7,6 +7,9 @@ AGENTS.md
 # 工具自动写入的记忆文件，绝不能公开
 .workbuddy-ai/
 
+# VPS / Vercel / Cloudflare 部署资料：本地专用，不上公开仓库
+vps-deploy/
+
 # 通用
 __pycache__/
 *.pyc
