@@ -7,7 +7,7 @@ AI-Powered Audit Intelligence Platform
 
 > 让散落的台账、合同与系统数据，变成可复核的审计底稿、报告与结论。
 
-[![Version](https://img.shields.io/badge/version-V5.3-blue.svg)](https://github.com/turbomind66/AuditNexus)
+[![Version](https://img.shields.io/badge/version-V6.3-blue.svg)](https://github.com/turbomind66/AuditNexus)
 
 [官方网站](https://turbomind66.github.io/AuditNexus/) · [核心能力](#核心能力) · [界面预览](#界面预览) · [联系与反馈](#联系与反馈)
 
@@ -101,9 +101,13 @@ Python 3.11 · Flask / gunicorn · pandas / openpyxl · python-docx · SQLite ·
 
 点击图片可看大图，完整画廊见[官方网站](https://turbomind66.github.io/AuditNexus/)。
 
-**工作台**
+**首页**
 
-![工作台](assets/screenshots/01-workbench.png)
+![首页](assets/screenshots/01-home.png)
+
+**数据大屏**（[交互演示](screen.html)）
+
+运行态势、审计工作、内控画像三屏可切换，关键指标一屏聚合。
 
 **底稿整理分析**
 

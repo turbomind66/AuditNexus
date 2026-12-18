@@ -6,7 +6,7 @@
 
 > Turn scattered ledgers, contracts and system exports into review-ready audit working papers, reports and conclusions.
 
-[![Version](https://img.shields.io/badge/version-V5.3-blue.svg)](https://github.com/turbomind66/AuditNexus)
+[![Version](https://img.shields.io/badge/version-V6.3-blue.svg)](https://github.com/turbomind66/AuditNexus)
 
 [Website](https://turbomind66.github.io/AuditNexus/) · [Capabilities](#capabilities) · [Screenshots](#screenshots) · [Contact](#contact)
 
@@ -100,9 +100,13 @@ Python 3.11 · Flask / gunicorn · pandas / openpyxl · python-docx · SQLite ·
 
 Click an image to enlarge it. Full gallery on the [website](https://turbomind66.github.io/AuditNexus/).
 
-**Workbench**
+**Home**
 
-![Workbench](assets/screenshots/01-workbench.png)
+![Home](assets/screenshots/01-home.png)
+
+**Data screen** ([interactive demo](screen.html))
+
+Three switchable views — operations, audit work and internal-control profile — with key metrics aggregated on one canvas.
 
 **Working paper analysis**
 

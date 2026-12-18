@@ -97,6 +97,14 @@ section{padding:74px 0}
 .showcase-stage img{width:100%;display:block;border-radius:10px}
 .showcase-caption{text-align:center;color:var(--sub);font-size:13.5px;margin-top:18px;min-height:22px}
 
+.screen-stage{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;max-width:1100px;margin:0 auto}
+.screen-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 6px 14px}
+.screen-hint{font-size:13px;color:var(--sub)}
+.screen-open{font-size:13px;color:var(--cyan);border:1px solid var(--accent1);border-radius:99px;padding:7px 16px;transition:.2s}
+.screen-open:hover{background:var(--accent3);border-color:var(--cyan)}
+.screen-frame{position:relative;width:100%;aspect-ratio:16/9;background:#050b18;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.screen-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+
 .caps{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .cap{display:flex;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;transition:.2s}
 .cap:hover{border-color:var(--accent2)}
@@ -148,6 +156,7 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
       <a href="#values">为什么用它</a>
       <a href="#caps">核心能力</a>
       <a href="#gallery">界面预览</a>
+      <a href="#screen">数据大屏</a>
       <a href="#workflow">工作流程</a>
       <a href="#arch">技术架构</a>
     </div>
@@ -163,7 +172,7 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
       <a class="gh-link" href="https://github.com/turbomind66/AuditNexus" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.42 7.42 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       </a>
-      <div class="nav-tag">V5.3</div>
+      <div class="nav-tag">V6.3</div>
     </div>
   </div>
 </nav>
@@ -181,7 +190,7 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
     <div class="stat"><div class="n">20+</div><div class="l">分析能力模块</div></div>
     <div class="stat"><div class="n">9</div><div class="l">核心业务场景</div></div>
     <div class="stat"><div class="n">100%</div><div class="l">结果可追溯</div></div>
-    <div class="stat"><div class="n">V5.3</div><div class="l">当前版本</div></div>
+    <div class="stat"><div class="n">V6.3</div><div class="l">当前版本</div></div>
   </div>
 </header>
 
@@ -209,7 +218,7 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
   </div>
   <div class="showcase">
     <div class="showcase-tabs" id="showcaseTabs">
-      <button class="stab active" data-i="0">工作台</button>
+      <button class="stab active" data-i="0">首页</button>
       <button class="stab" data-i="1">底稿整理分析</button>
       <button class="stab" data-i="2">智能审计 Agent</button>
       <button class="stab" data-i="3">知识库管理</button>
@@ -218,9 +227,26 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
       <button class="stab" data-i="6">预算分析</button>
     </div>
     <div class="showcase-stage">
-      <img id="showcaseImg" src="assets/screenshots/01-workbench.png" alt="工作台">
+      <img id="showcaseImg" src="assets/screenshots/01-home.png" alt="首页">
     </div>
-    <div class="showcase-caption" id="showcaseCaption">工作台 — 能力入口与统一设置，从这里开始每一项分析任务。</div>
+    <div class="showcase-caption" id="showcaseCaption">首页 — 项目入口、最近进展、AI 工具与数据看板，从这里开始每一项分析任务。</div>
+  </div>
+</section>
+
+<section id="screen" class="wrap">
+  <div class="sec-head">
+    <div class="eyebrow-s">DATA SCREEN</div>
+    <h2>数据大屏 · 一屏纵览全局</h2>
+    <p>运行、审计工作、内控画像三屏可点击切换，指标一屏聚合。下方为可交互预览，点击顶部页签切换；也可在新窗口全屏查看。</p>
+  </div>
+  <div class="screen-stage">
+    <div class="screen-toolbar">
+      <span class="screen-hint">可交互 · 点击上方页签切换三屏</span>
+      <a class="screen-open" href="screen.html" target="_blank" rel="noopener">新窗口打开全屏大屏 →</a>
+    </div>
+    <div class="screen-frame">
+      <iframe src="screen.html" title="数据大屏交互预览" loading="lazy" tabindex="0"></iframe>
+    </div>
   </div>
 </section>
 
@@ -299,7 +325,7 @@ footer .by .sep{display:inline-block;margin:0 8px;color:inherit;font-size:14px;l
 <script>
 /* ---------- 大图切换 ---------- */
 const SHOW = [
-  {src:'assets/screenshots/01-workbench.png', capZh:'工作台 — 能力入口与统一设置，从这里开始每一项分析任务。', capEn:'Workbench — capability entry and global settings, where every analysis begins.'},
+  {src:'assets/screenshots/01-home.png', capZh:'首页 — 项目入口、最近进展、AI 工具与数据看板，从这里开始每一项分析任务。', capEn:'Home — projects, recent activity, AI tools and the data board, where every analysis begins.'},
   {src:'assets/screenshots/02-working-paper.png', capZh:'底稿整理分析 — 按审计点逐项核查，生成可签字的 Word 底稿。', capEn:'Working papers — item-by-item review producing sign-ready Word documents.'},
   {src:'assets/screenshots/03-audit-agent.png', capZh:'智能审计 Agent — 对话式描述意图，自动调度分析能力。', capEn:'Audit Agent — describe your intent in conversation and orchestrate analysis automatically.'},
   {src:'assets/screenshots/04-knowledge-base.png', capZh:'知识库管理 — 制度、规范与案例统一入库，供智能分析参考。', capEn:'Knowledge base — centralized policies, templates and cases as references for analysis.'},
@@ -340,7 +366,7 @@ themeBtn.addEventListener('click',()=>{
 /* ---------- 中英切换 ---------- */
 const ZH_EN = {
   '智慧审计':'Smart Audit',
-  '为什么用它':'Why it matters','核心能力':'Capabilities','界面预览':'Screenshots','工作流程':'Workflow','技术架构':'Architecture',
+  '为什么用它':'Why it matters','核心能力':'Capabilities','界面预览':'Screenshots','数据大屏':'Data screen','工作流程':'Workflow','技术架构':'Architecture',
   '让审计数据':'Make audit data','自己讲清楚':'speak for itself',
   '把散落在 Excel、合同与系统导出表里的数据，整理成可复核的审计底稿、报告与结论。全过程留痕、可追溯、可复核。':'Turn scattered ledgers, contracts and system exports into review-ready audit working papers, reports and conclusions — fully traceable and reproducible.',
   '查看产品界面 →':'Explore the product →','GitHub 仓库':'GitHub repo',
@@ -355,7 +381,11 @@ const ZH_EN = {
   '能力可定制':'Configurable','模块口径与规则按实际业务配置，随审计场景持续扩展。':'Module criteria and rules are configured per business needs and scale with scenarios.',
   '这才是真正的审计工作台':'This is a real audit workbench',
   '从底稿核查到报告输出，一切发生在同一个工作台。点击下面的模块名切换查看。':'From working-paper review to report output, everything happens in one workbench. Click a module to switch.',
-  '工作台':'Workbench','底稿整理分析':'Working papers','智能审计 Agent':'Audit Agent','知识库管理':'Knowledge base','AI 访谈':'AI interview','审计报告生成':'Report generation','预算分析':'Budget analysis',
+  '工作台':'Workbench','首页':'Home','底稿整理分析':'Working papers','智能审计 Agent':'Audit Agent','知识库管理':'Knowledge base','AI 访谈':'AI interview','审计报告生成':'Report generation','预算分析':'Budget analysis',
+  '数据大屏 · 一屏纵览全局':'Data screen · the whole picture at a glance',
+  '运行、审计工作、内控画像三屏可点击切换，指标一屏聚合。下方为可交互预览，点击顶部页签切换；也可在新窗口全屏查看。':'Three switchable screens — operations, audit work and internal-control profile — with metrics aggregated on one canvas. Interactive preview below: click the tabs to switch, or open full screen in a new window.',
+  '可交互 · 点击上方页签切换三屏':'Interactive · click the tabs above to switch screens',
+  '新窗口打开全屏大屏 →':'Open full-screen board in new window →',
   '一条链路，覆盖审计全流程':'One pipeline across the full audit lifecycle',
   '经营与财务分析':'Financial & operational analysis','按单位汇总经营与财务数据，一键生成结构化分析表。':'Aggregate financial and operational data by entity into structured sheets.',
   '专项审计底稿':'Audit working papers','按审计点逐项核查，统一模板生成可签字底稿。':'Review item by item and generate sign-ready papers from unified templates.',

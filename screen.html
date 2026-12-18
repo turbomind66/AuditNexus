@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>数据大屏</title>
+<style>
+  :root{
+    --bg:#050b18; --panel:#0c1730; --panel2:#101f3d; --line:rgba(120,160,255,.18);
+    --txt:#e8efff; --muted:#8ea3c9; --cyan:#39d0ff; --blue:#4c8dff; --gold:#ffc857;
+    --red:#ff5a5f; --orange:#ff9f43; --green:#2ee6a6; --purple:#a98bff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#03070f;color:var(--txt);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",sans-serif;overflow:hidden}
+  #wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{width:1920px;height:1080px;transform-origin:center center;background:
+    radial-gradient(1200px 600px at 20% 0%,rgba(57,208,255,.10),transparent 60%),
+    radial-gradient(1000px 500px at 90% 100%,rgba(76,141,255,.12),transparent 55%),
+    var(--bg);
+    display:flex;flex-direction:column;padding:26px 34px 22px;gap:18px;position:relative}
+  header{display:flex;align-items:center;justify-content:space-between;height:64px;flex:0 0 auto}
+  .brand{display:flex;align-items:center;gap:14px;font-size:30px;font-weight:700;letter-spacing:2px}
+  .brand .dot{width:14px;height:14px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 18px var(--cyan)}
+  .brand small{font-size:15px;font-weight:400;color:var(--muted);letter-spacing:0;margin-left:6px}
+  .tabs{display:flex;gap:10px;background:rgba(16,31,61,.85);border:1px solid var(--line);
+    padding:6px;border-radius:999px}
+  .tabs button{background:transparent;border:0;color:var(--muted);font-size:18px;
+    padding:9px 30px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.2s}
+  .tabs button.on{background:linear-gradient(135deg,#1d67ff,#39d0ff);color:#fff;font-weight:700;
+    box-shadow:0 4px 18px rgba(57,208,255,.35)}
+  .tabs button:hover{color:#fff}
+  .meta{display:flex;align-items:center;gap:12px;font-size:16px;color:var(--muted)}
+  .pill{border:1px solid var(--line);background:rgba(16,31,61,.7);padding:5px 14px;border-radius:999px;
+    font-size:14px;color:#b8c9ea}
+  .pill.live{color:var(--green);border-color:rgba(46,230,166,.4)}
+  .pill.warn{color:var(--gold);border-color:rgba(255,200,87,.4)}
+  .screen{display:none;flex:1 1 auto;min-height:0;gap:18px;flex-direction:column}
+  .screen.on{display:flex}
+  .grid{display:grid;gap:16px;min-height:0;flex:1 1 auto}
+  .card{background:linear-gradient(180deg,rgba(18,36,70,.92),rgba(10,20,42,.92));
+    border:1px solid var(--line);border-radius:14px;padding:18px 20px;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;left:0;top:0;width:100%;height:2px;
+    background:linear-gradient(90deg,transparent,rgba(57,208,255,.55),transparent);opacity:.5}
+  .card h4{font-size:16px;font-weight:600;color:#b9cdf0;letter-spacing:1px;margin-bottom:12px;
+    display:flex;justify-content:space-between;align-items:center}
+  .card h4 span{font-size:12px;color:var(--muted);font-weight:400}
+  .kpi{display:flex;flex-direction:column;justify-content:center;gap:6px;flex:1}
+  .kpi .lab{font-size:17px;color:var(--muted)}
+  .kpi .num{font-size:74px;font-weight:800;line-height:1.05;color:#fff;
+    text-shadow:0 0 26px rgba(57,208,255,.35);font-variant-numeric:tabular-nums}
+  .kpi .num small{font-size:22px;color:var(--muted);font-weight:400;margin-left:6px}
+  .kpi .sub{font-size:14px;color:var(--muted)}
+  .bars{display:flex;flex-direction:column;gap:12px}
+  .bar-row{display:grid;grid-template-columns:160px 1fr 76px;align-items:center;gap:10px;font-size:15px}
+  .bar-row .nm{color:#c8d7f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-row .tr{height:16px;background:rgba(90,120,190,.16);border-radius:8px;overflow:hidden}
+  .bar-row .fl{height:100%;border-radius:8px;background:linear-gradient(90deg,#2f6dff,#39d0ff)}
+  .bar-row .vl{text-align:right;color:#fff;font-variant-numeric:tabular-nums;font-weight:600}
+  .bar-row.w .nm{width:auto}
+  .bar-row.w{grid-template-columns:200px 1fr 96px}
+  .fl.gold{background:linear-gradient(90deg,#d99a1d,#ffc857)}
+  .fl.red{background:linear-gradient(90deg,#c9363f,#ff5a5f)}
+  .fl.green{background:linear-gradient(90deg,#159e72,#2ee6a6)}
+  .list{display:flex;flex-direction:column;gap:10px;font-size:15px}
+  .list .it{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;
+    background:rgba(90,120,190,.09);border:1px solid rgba(120,160,255,.08)}
+  .list .it b{font-weight:600;color:#e8efff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .list .it span{color:var(--muted);white-space:nowrap;font-size:13px}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid}
+  .tag.red{color:var(--red);border-color:rgba(255,90,95,.5);background:rgba(255,90,95,.12)}
+  .tag.gold{color:var(--gold);border-color:rgba(255,200,87,.5);background:rgba(255,200,87,.1)}
+  .tag.blue{color:var(--cyan);border-color:rgba(57,208,255,.45);background:rgba(57,208,255,.1)}
+  .tag.green{color:var(--green);border-color:rgba(46,230,166,.45);background:rgba(46,230,166,.1)}
+  .tag.gray{color:var(--muted);border-color:rgba(142,163,201,.4)}
+  .kstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;flex:0 0 auto}
+  .ktile{background:linear-gradient(180deg,rgba(18,36,70,.92),rgba(10,20,42,.92));
+    border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+  .ktile .lab{font-size:15px;color:var(--muted)}
+  .ktile .num{font-size:52px;font-weight:800;line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
+  .ktile .num small{font-size:18px;color:var(--muted);font-weight:400;margin-left:4px}
+  .ktile .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .ring{width:118px;height:118px;border-radius:50%;
+    background:conic-gradient(var(--green) 0 92%, rgba(90,120,190,.18) 0);
+    display:flex;align-items:center;justify-content:center;position:relative;margin:0 auto}
+  .ring::after{content:"";position:absolute;inset:12px;border-radius:50%;background:#0b1730}
+  .ring b{position:relative;z-index:1;font-size:28px;font-weight:800}
+  .stages{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .stage{background:rgba(90,120,190,.10);border:1px solid rgba(120,160,255,.12);border-radius:10px;
+    padding:12px;text-align:center}
+  .stage .n{font-size:36px;font-weight:800;color:#fff}
+  .stage .l{font-size:13px;color:var(--muted);margin-top:2px}
+  .stack{height:26px;border-radius:13px;overflow:hidden;display:flex;background:rgba(90,120,190,.15)}
+  .stack div{display:flex;align-items:center;justify-content:center;font-size:12px;color:#081018;font-weight:700}
+  .legend{display:flex;gap:18px;font-size:13px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+  .domains{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .dom{background:rgba(90,120,190,.08);border:1px solid rgba(120,160,255,.12);border-radius:12px;
+    padding:14px 14px 12px;border-top:3px solid var(--green)}
+  .dom.red{border-top-color:var(--red)} .dom.gold{border-top-color:var(--gold)}
+  .dom.gray{border-top-color:#56698d}
+  .dom .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .dom .dn{font-size:16px;font-weight:700;color:#e8efff}
+  .led{width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+  .dom.red .led{background:var(--red);box-shadow:0 0 10px var(--red)}
+  .dom.gold .led{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+  .dom.gray .led{background:#56698d;box-shadow:none}
+  .dom .mi{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:5px}
+  .dom .mi b{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+  .float-note{position:absolute;right:20px;bottom:10px;font-size:12px;color:#5e7aa8;letter-spacing:1px}
+  footer{flex:0 0 auto;display:flex;justify-content:space-between;align-items:center;
+    font-size:13px;color:#4f6892;height:22px}
+  .dots{display:flex;gap:8px}
+  .dots i{width:8px;height:8px;border-radius:50%;background:#27395f}
+  .dots i.on{background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .scroll{max-height:none;overflow:hidden}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .bigdelta{font-size:13px;margin-left:8px}
+  .up{color:var(--red)} .down{color:var(--green)}
+
+  #stage{flex:0 0 auto}
+  /* 嵌入首页预览时不显示“返回首页”，独立页正常显示 */
+  body.embedded > a[target=_top]{display:none}
+</style>
+</head>
+<body>
+<a href="./" target="_top" title="返回首页" aria-label="返回首页" style="position:fixed;left:10px;top:10px;z-index:20;color:#6d86b4;font-size:12px;text-decoration:none;background:rgba(5,11,24,.7);padding:5px 10px;border:1px solid rgba(120,160,255,.25);border-radius:6px">← 返回首页</a>
+<div id="wrap"><div id="stage">
+  <header>
+    <div class="brand"><span class="dot"></span>智慧审计平台 · 数据大屏<small>多维运营视图</small></div>
+    <nav class="tabs">
+      <button data-s="1" class="on">运行</button>
+      <button data-s="2">审计工作</button>
+      <button data-s="3">内控画像</button>
+    </nav>
+    <div class="meta">
+      <span class="pill">数据截至 09:40:12</span>
+      <span class="pill live" id="srcPill">● 实时接口</span>
+      <span class="pill">日更</span>
+    </div>
+  </header>
+
+  <!-- ============ 屏 1：运行 ============ -->
+  <section class="screen on" id="s1">
+    <div class="grid" style="grid-template-columns:330px 1fr 390px;">
+      <div style="display:grid;grid-template-rows:repeat(4,1fr);gap:16px;min-height:0;">
+        <div class="card"><div class="kpi"><div class="lab">进行中项目</div><div class="num">12</div><div class="sub">可见项目 18 个</div></div></div>
+        <div class="card"><div class="kpi"><div class="lab">今日 AI 调用</div><div class="num">1,286<small>次</small></div><div class="sub">不含登录</div></div></div>
+        <div class="card"><div class="kpi"><div class="lab">在跑任务</div><div class="num">3</div><div class="sub">并发槽位 6</div></div></div>
+        <div class="card"><div class="kpi"><div class="lab">今日活跃用户</div><div class="num">27</div><div class="sub">含登录</div></div></div>
+      </div>
+      <div style="display:grid;grid-template-rows:auto 1fr 1fr;gap:16px;min-height:0;">
+        <div class="card">
+          <h4>今日 AI 用量 <span>成本账本口径 · 含未计价提示</span></h4>
+          <div style="display:flex;gap:36px;align-items:flex-end;">
+            <div><div class="lab" style="font-size:14px;color:var(--muted)">费用（元）</div>
+              <div style="font-size:46px;font-weight:800">¥1,286.40</div></div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px">
+                <span>prompt 3.42M</span><span>completion 0.86M</span></div>
+              <div class="stack" style="height:16px">
+                <div style="width:80%;background:linear-gradient(90deg,#2f6dff,#39d0ff)"></div>
+                <div style="width:20%;background:linear-gradient(90deg,#a98bff,#d0bfff)"></div>
+              </div>
+              <div class="legend"><span><i style="background:#39d0ff"></i>prompt</span><span><i style="background:#a98bff"></i>completion</span><span style="color:var(--gold)">未计价调用 2 笔</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>模块任务量 <span>今日 · 目录扫描 · 60s 缓存</span></h4>
+          <div class="bars">
+            <div class="bar-row"><span class="nm">审计报告生成</span><div class="tr"><div class="fl" style="width:92%"></div></div><span class="vl">46</span></div>
+            <div class="bar-row"><span class="nm">预算分析</span><div class="tr"><div class="fl" style="width:68%"></div></div><span class="vl">34</span></div>
+            <div class="bar-row"><span class="nm">薪酬及人员分析</span><div class="tr"><div class="fl" style="width:52%"></div></div><span class="vl">26</span></div>
+            <div class="bar-row"><span class="nm">分摊池分析</span><div class="tr"><div class="fl" style="width:38%"></div></div><span class="vl">19</span></div>
+            <div class="bar-row"><span class="nm">经营分析</span><div class="tr"><div class="fl" style="width:26%"></div></div><span class="vl">13</span></div>
+            <div class="bar-row"><span class="nm">底稿整理分析</span><div class="tr"><div class="fl" style="width:14%"></div></div><span class="vl">7</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>项目进展 Top5 <span>最近更新</span></h4>
+          <div class="list">
+            <div class="it"><b>示例单位甲离任审计</b><span>2 分钟前 · 进行中</span></div>
+            <div class="it"><b>示例单位乙离任审计</b><span>18 分钟前 · 进行中</span></div>
+            <div class="it"><b>示例单位丙离任审计</b><span>1 小时前 · 已出报告</span></div>
+            <div class="it"><b>示例单位丁离任审计</b><span>3 小时前 · 进行中</span></div>
+            <div class="it"><b>示例业务单元常态化审计</b><span>昨天 17:20 · 已出报告</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-rows:auto auto 1fr;gap:16px;min-height:0;">
+        <div class="card" style="display:flex;gap:16px;align-items:center;justify-content:space-around;">
+          <div><div class="ring"><b>92%</b></div><div style="text-align:center;font-size:13px;color:var(--muted);margin-top:6px">任务成功率</div></div>
+          <div><div style="font-size:34px;font-weight:800">48<span style="font-size:15px;color:var(--muted)">s</span></div><div style="font-size:13px;color:var(--muted);margin-top:2px">平均耗时</div>
+            <div style="font-size:30px;font-weight:800;margin-top:14px">3<span style="font-size:15px;color:var(--muted)"> 次</span></div><div style="font-size:13px;color:var(--muted)">今日失败</div></div>
+        </div>
+        <div class="card">
+          <h4>访问与告警 <span>近 24h</span></h4>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">
+            <div><div style="font-size:26px;font-weight:800">6,431</div><div style="font-size:12px;color:var(--muted)">请求量</div></div>
+            <div><div style="font-size:26px;font-weight:800;color:var(--gold)">37</div><div style="font-size:12px;color:var(--muted)">429</div></div>
+            <div><div style="font-size:26px;font-weight:800">112</div><div style="font-size:12px;color:var(--muted)">404</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>告警滚动 <span>复用既有规则</span></h4>
+          <div class="list">
+            <div class="it"><span class="tag red">高</span><b>失败任务 3 个（示例地甲/示例地乙/…）</b></div>
+            <div class="it"><span class="tag gold">中</span><b>429 较前日同时段 +62%</b></div>
+            <div class="it"><span class="tag blue">提示</span><b>成本 surge：今日费用超日均 1.4 倍</b></div>
+            <div class="it"><span class="tag green">正常</span><b>识别质量与服务巡检正常</b></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 屏 2：审计工作 ============ -->
+  <section class="screen" id="s2">
+    <div class="kstrip">
+      <div class="ktile"><div class="lab">年度计划数</div><div class="num">17</div><div class="sub">离任 16 + 常态化 1</div></div>
+      <div class="ktile"><div class="lab">已完成报告</div><div class="num">15</div><div class="sub">已归档报告 15 份</div></div>
+      <div class="ktile"><div class="lab">计划完成率</div><div class="num">88<small>%</small></div><div class="sub">按期率 80%</div></div>
+      <div class="ktile"><div class="lab">发现问题</div><div class="num" style="color:var(--gold)">126</div><div class="sub">较上期 +9</div></div>
+      <div class="ktile"><div class="lab">问题涉及金额</div><div class="num" style="color:var(--red)">8,412<small>万</small></div><div class="sub">已确认口径</div></div>
+      <div class="ktile"><div class="lab">整改完成率</div><div class="num" style="color:var(--green)">64<small>%</small></div><div class="sub">逾期未整改 5 项</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1.15fr 0.95fr;">
+      <div class="card">
+        <h4>问题大类分布 <span>按后台配置的分类树</span></h4>
+        <div class="bars">
+          <div class="bar-row w"><span class="nm">财务核算与资金安全</span><div class="tr"><div class="fl red" style="width:100%"></div></div><span class="vl">24</span></div>
+          <div class="bar-row w"><span class="nm">分摊池与薪酬管理</span><div class="tr"><div class="fl red" style="width:83%"></div></div><span class="vl">20</span></div>
+          <div class="bar-row w"><span class="nm">立项与合同管理</span><div class="tr"><div class="fl gold" style="width:71%"></div></div><span class="vl">17</span></div>
+          <div class="bar-row w"><span class="nm">成本与结算管理</span><div class="tr"><div class="fl red" style="width:67%"></div></div><span class="vl">16</span></div>
+          <div class="bar-row w"><span class="nm">项目审计与回款</span><div class="tr"><div class="fl gold" style="width:58%"></div></div><span class="vl">14</span></div>
+          <div class="bar-row w"><span class="nm">借款与垫资</span><div class="tr"><div class="fl red" style="width:46%"></div></div><span class="vl">11</span></div>
+          <div class="bar-row w"><span class="nm">资产与物资管理</span><div class="tr"><div class="fl gold" style="width:33%"></div></div><span class="vl">8</span></div>
+          <div class="bar-row w"><span class="nm">供应商与劳务管理</span><div class="tr"><div class="fl gold" style="width:29%"></div></div><span class="vl">7</span></div>
+          <div class="bar-row w"><span class="nm">法律诉讼与合规</span><div class="tr"><div class="fl gold" style="width:21%"></div></div><span class="vl">5</span></div>
+          <div class="bar-row w"><span class="nm">内部管理</span><div class="tr"><div class="fl green" style="width:17%"></div></div><span class="vl">4</span></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-rows:auto auto 1fr;gap:16px;min-height:0;">
+        <div class="card">
+          <h4>审计进度 <span>计划 → 现场 → 报告 → 整改</span></h4>
+          <div class="stages">
+            <div class="stage"><div class="n">17</div><div class="l">年度计划</div></div>
+            <div class="stage"><div class="n">14</div><div class="l">现场实施</div></div>
+            <div class="stage"><div class="n">15</div><div class="l">已出报告</div></div>
+            <div class="stage"><div class="n" style="color:var(--green)">10</div><div class="l">整改完成</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h4>严重程度构成 <span>后台可配默认等级</span></h4>
+          <div class="stack">
+            <div style="width:24%;background:#ff5a5f">重大 30</div>
+            <div style="width:46%;background:#ffc857">重要 58</div>
+            <div style="width:30%;background:#7fb2ff">一般 38</div>
+          </div>
+          <div class="legend">
+            <span><i style="background:#ff5a5f"></i>重大 30</span>
+            <span><i style="background:#ffc857"></i>重要 58</span>
+            <span><i style="background:#7fb2ff"></i>一般 38</span>
+            <span style="margin-left:auto;color:var(--gold)">待确认 21 条</span>
+          </div>
+        </div>
+        <div class="card">
+          <h4>单位问题金额 Top5 <span>万元</span></h4>
+          <div class="bars">
+            <div class="bar-row w" ><span class="nm">示例单位戊</span><div class="tr"><div class="fl red" style="width:100%"></div></div><span class="vl">3,852</span></div>
+            <div class="bar-row w"><span class="nm">示例单位己</span><div class="tr"><div class="fl red" style="width:52%"></div></div><span class="vl">1,464</span></div>
+            <div class="bar-row w"><span class="nm">示例单位庚</span><div class="tr"><div class="fl gold" style="width:39%"></div></div><span class="vl">1,098</span></div>
+            <div class="bar-row w"><span class="nm">示例单位丙</span><div class="tr"><div class="fl gold" style="width:34%"></div></div><span class="vl">965</span></div>
+            <div class="bar-row w"><span class="nm">示例单位辛</span><div class="tr"><div class="fl gold" style="width:22%"></div></div><span class="vl">612</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;min-height:0;">
+        <h4>逾期未整改 <span>滚动 · 超期倒序</span></h4>
+        <div class="list" style="flex:1">
+          <div class="it"><div><b>示例单位戊 · 未立项项目</b><div style="font-size:12px;color:var(--muted);margin-top:3px">涉及 2208 个 / 1,148.98 万元</div></div><span class="tag red">超期 42 天</span></div>
+          <div class="it"><div><b>示例单位壬 · 未结算费用</b><div style="font-size:12px;color:var(--muted);margin-top:3px">已回款未支付合作方</div></div><span class="tag red">超期 31 天</span></div>
+          <div class="it"><div><b>示例单位癸 · 物料未出库</b><div style="font-size:12px;color:var(--muted);margin-top:3px">外部业务系统 未出库 270 万元</div></div><span class="tag gold">超期 12 天</span></div>
+          <div class="it"><div><b>示例单位辛 · 库存材料</b><div style="font-size:12px;color:var(--muted);margin-top:3px">账实不符 249.46 万元</div></div><span class="tag gold">超期 8 天</span></div>
+          <div class="it"><div><b>示例单位子 · 应收账款</b><div style="font-size:12px;color:var(--muted);margin-top:3px">已提交延期说明</div></div><span class="tag gold">延期</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 屏 3：内控画像 ============ -->
+  <section class="screen" id="s3">
+    <div class="kstrip" style="grid-template-columns:repeat(5,1fr)">
+      <div class="ktile" style="border-color:rgba(255,90,95,.45)"><div class="lab">重大缺陷</div><div class="num" style="color:var(--red)">30</div><div class="sub">默认等级 / 可手改</div></div>
+      <div class="ktile" style="border-color:rgba(255,200,87,.45)"><div class="lab">重要缺陷</div><div class="num" style="color:var(--gold)">58</div><div class="sub">占全部 46%</div></div>
+      <div class="ktile"><div class="lab">一般缺陷</div><div class="num" style="color:#7fb2ff">38</div><div class="sub">占全部 30%</div></div>
+      <div class="ktile"><div class="lab">整改完成率</div><div class="num" style="color:var(--green)">64<small>%</small></div><div class="sub">已整改 81 / 应整改 126</div></div>
+      <div class="ktile"><div class="lab">红灯控制域</div><div class="num" style="color:var(--red)">4<small>/ 10</small></div><div class="sub">按域阈值判定</div></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 420px;">
+      <div class="card">
+        <h4>控制域红黄绿灯矩阵 <span>读取后台指标字典 · 阈值可配</span></h4>
+        <div class="domains">
+          <div class="dom red"><div class="dh"><span class="dn">C1 预算与绩效</span><span class="led"></span></div>
+            <div class="mi"><span>预算完成率</span><b>78.4%</b></div><div class="mi"><span>未达标预算项</span><b>6</b></div></div>
+          <div class="dom red"><div class="dh"><span class="dn">C2 分摊池薪酬</span><span class="led"></span></div>
+            <div class="mi"><span>负值单位</span><b>7</b></div><div class="mi"><span>重复列支</span><b>4</b></div></div>
+          <div class="dom gold"><div class="dh"><span class="dn">C3 立项与合同</span><span class="led"></span></div>
+            <div class="mi"><span>未立项金额</span><b>1,212 万</b></div><div class="mi"><span>零成本立项</span><b>21</b></div></div>
+          <div class="dom red"><div class="dh"><span class="dn">C4 成本与结算</span><span class="led"></span></div>
+            <div class="mi"><span>超报超支</span><b>3,851 万</b></div><div class="mi"><span>自主施工差额</span><b>-612 万</b></div></div>
+          <div class="dom gold"><div class="dh"><span class="dn">C5 审计与回款</span><span class="led"></span></div>
+            <div class="mi"><span>超期未审计</span><b>116 项</b></div><div class="mi"><span>未按约回款</span><b>2,223 万</b></div></div>
+          <div class="dom red"><div class="dh"><span class="dn">C6 借款与垫资</span><span class="led"></span></div>
+            <div class="mi"><span>逾期借款</span><b>1,020 万</b></div><div class="mi"><span>垫资逾期</span><b>705 万</b></div></div>
+          <div class="dom gold"><div class="dh"><span class="dn">C7 资产与物资</span><span class="led"></span></div>
+            <div class="mi"><span>未出库材料</span><b>274 万</b></div><div class="mi"><span>资产账实不符</span><b>18 项</b></div></div>
+          <div class="dom gold"><div class="dh"><span class="dn">C8 供应商劳务</span><span class="led"></span></div>
+            <div class="mi"><span>关联供应商</span><b>4 家</b></div><div class="mi"><span>失信/缺资质</span><b>3 家</b></div></div>
+          <div class="dom gray"><div class="dh"><span class="dn">C9 诉讼与合规</span><span class="led"></span></div>
+            <div class="mi"><span>未决诉讼</span><b>—</b></div><div class="mi" style="color:#6f86ae">未接入</div></div>
+          <div class="dom gold"><div class="dh"><span class="dn">C10 整改监督</span><span class="led"></span></div>
+            <div class="mi"><span>逾期未整改</span><b>5</b></div><div class="mi"><span>整改完成率</span><b>64%</b></div></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-rows:1fr auto;gap:16px;min-height:0;">
+        <div class="card">
+          <h4>核心内控指标 <span>实时字段 30s 刷新</span></h4>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div class="card" style="padding:14px"><div class="lab" style="font-size:14px;color:var(--muted)">预算完成率</div>
+              <div style="font-size:40px;font-weight:800">78.4%<span class="bigdelta up">▼1.2pt</span></div></div>
+            <div class="card" style="padding:14px"><div class="lab" style="font-size:14px;color:var(--muted)">分摊池负值单位</div>
+              <div style="font-size:40px;font-weight:800;color:var(--red)">7<span class="bigdelta up">▲1</span></div></div>
+            <div class="card" style="padding:14px"><div class="lab" style="font-size:14px;color:var(--muted)">逾期借款</div>
+              <div style="font-size:40px;font-weight:800;color:var(--red)">1,020<small style="font-size:16px;color:var(--muted)"> 万</small></div></div>
+            <div class="card" style="padding:14px"><div class="lab" style="font-size:14px;color:var(--muted)">未出库材料</div>
+              <div style="font-size:40px;font-weight:800">274<small style="font-size:16px;color:var(--muted)"> 万</small></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px 20px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted)">
+            <span>数据来源：<b style="color:var(--green)" id="srcText">实时接口（管理员后台已配置）</b></span>
+            <span>更新：09:40:12</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>五要素：内部环境 / 风险评估 / 控制活动 / 信息与沟通 / 内部监督 · 仅作二级标签</span>
+    <div class="dots" id="dots"><i class="on"></i><i></i><i></i></div>
+    <span>数据大屏 · 关键指标一屏总览</span>
+  </footer>
+  <span class="float-note">V6.3 · 1920×1080</span>
+</div></div>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  function fit(){
+    var s=Math.min(window.innerWidth/1920, window.innerHeight/1080);
+    stage.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+  var tabs=document.querySelectorAll('.tabs button');
+  var screens=[document.getElementById('s1'),document.getElementById('s2'),document.getElementById('s3')];
+  var dots=document.querySelectorAll('#dots i');
+  function go(i){
+    tabs.forEach(function(t,idx){t.classList.toggle('on', idx===i);});
+    screens.forEach(function(s,idx){s.classList.toggle('on', idx===i);});
+    dots.forEach(function(d,idx){d.classList.toggle('on', idx===i);});
+    var pill=document.getElementById('srcPill');
+    var txt=document.getElementById('srcText');
+    if(i===0){pill.textContent='● 30s 刷新';pill.className='pill live';}
+    else if(i===1){pill.textContent='● 上传 / 报告抽取';pill.className='pill warn';}
+    else {pill.textContent='● 实时接口';pill.className='pill live'; if(txt) txt.textContent='实时接口（管理员后台已配置）';}
+  }
+  tabs.forEach(function(t,idx){t.addEventListener('click',function(){go(idx);});});
+})();
+</script>
+<script>try{if(window.top!==window.self)document.body.classList.add('embedded');}catch(e){}</script>
+</body>
+</html>
