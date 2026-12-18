@@ -105,7 +105,7 @@ Python 3.11 · Flask / gunicorn · pandas / openpyxl · python-docx · SQLite ·
 
 ![首页](assets/screenshots/01-home.png)
 
-**数据大屏**（[交互演示](screen.html)）
+**数据大屏**（[交互演示](https://turbomind66.github.io/AuditNexus/screen.html)）
 
 运行态势、审计工作、内控画像三屏可切换，关键指标一屏聚合。
 

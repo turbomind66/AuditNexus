@@ -104,7 +104,7 @@ Click an image to enlarge it. Full gallery on the [website](https://turbomind66.
 
 ![Home](assets/screenshots/01-home.png)
 
-**Data screen** ([interactive demo](screen.html))
+**Data screen** ([interactive demo](https://turbomind66.github.io/AuditNexus/screen.html))
 
 Three switchable views — operations, audit work and internal-control profile — with key metrics aggregated on one canvas.
 
